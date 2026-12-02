@@ -111,7 +111,7 @@ pharma-marketing/
 
 ### Стек
 
-- **Next.js 14** App Router (TypeScript) — fullstack в одном проекте
+- **Next.js 16** App Router (TypeScript) — fullstack в одном проекте
 - **In-memory хранилище** — синтетические данные, без внешней БД
 - **OpenRouter API** → Claude Sonnet (`anthropic/claude-sonnet-4-5`) — AI-интеграция через fetch
 - **Vercel** — деплой с автоматическим CI/CD при пуше в GitHub
@@ -165,7 +165,7 @@ pharma-marketing/
 ```bash
 git clone https://github.com/admukhortikova/pharma-marketing-calendar.git
 cd pharma-marketing-calendar
-npm install
+npm ci
 ```
 
 Создать файл `.env.local` в корне:
@@ -177,3 +177,18 @@ OPENROUTER_API_KEY=ваш_ключ_от_openrouter
 npm run dev
 # Открыть http://localhost:3000
 ```
+
+---
+
+## Reproducibility and limitations
+
+The application uses synthetic data stored in memory; changes are not durable across server restarts or all serverless instances. The role selector is a demo UI feature, **not** real server-side authentication or authorization. The project is not a production marketing operations system and should not be used with real business-sensitive data.
+
+A GitHub Actions workflow runs `npm ci` and `npx tsc --noEmit` on pushes and pull requests. You can run the same static check locally:
+
+```bash
+npm ci
+npx tsc --noEmit
+```
+
+The static check does not cover application behavior, security, or generated model output. AI-assisted functions require a separately configured `OPENROUTER_API_KEY`; do not commit credentials or send confidential data to the demonstration endpoint.
