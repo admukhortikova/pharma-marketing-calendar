@@ -208,3 +208,19 @@ The static check does not cover application behavior, security, or generated mod
 Запрос также должен передавать заголовок `Authorization: Bearer <AI_ADMIN_TOKEN>`. Браузерный интерфейс не передаёт этот секрет и остаётся в деморежиме даже при наличии серверного ключа. Никогда не включайте токен или API-ключ в клиентский код или `NEXT_PUBLIC_` переменные. Для настоящего многопользовательского сервиса отдельно потребуются полноценная авторизация, квоты и rate limiting; тестовый токен их не заменяет.
 
 CI проверяет TypeScript и выполнение тестов безопасного режима.
+
+## Проверенная production-сборка
+
+GitHub Actions теперь выполняет `npm ci`, проверяет TypeScript и защиту платных вызовов, собирает Next.js в production-режиме, а затем **запускает сервер и проверяет HTTP-ответы** действий демо-API. Для интеграционных проверок задано `ENABLE_PAID_AI=false`: внешняя модель не вызывается. Проверка не заменяет браузерное тестирование всех страниц и проверку фактически развёрнутого сайта.
+
+Чтобы запустить аналогичные проверки локально с Node.js 22:
+
+```bash
+npm ci
+npx tsc --noEmit
+node --experimental-strip-types --test tests/demo-mode.test.mjs
+npm run build
+npm run start -- --port 3100
+```
+
+Во втором терминале: `node scripts/smoke-demo.mjs http://127.0.0.1:3100`.
