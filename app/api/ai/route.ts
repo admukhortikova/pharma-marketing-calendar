@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { canUsePaidAI } from '@/lib/paid-ai-access';
+import { demoResponse } from '@/lib/demo-ai';
 
 const MODEL = 'anthropic/claude-sonnet-4-5';
 
@@ -35,6 +37,18 @@ function parseJSON(text: string) {
 export async function POST(request: NextRequest) {
   try {
     const { action, campaign, campaigns } = await request.json();
+    const supported = ['analyze_risks', 'recommend', 'detect_conflicts', 'generate_checklist'];
+    if (!supported.includes(action)) {
+      return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
+    }
+    if (action === 'detect_conflicts' && !Array.isArray(campaigns)) {
+      return NextResponse.json({ error: 'Expected campaigns array' }, { status: 400 });
+    }
+    if (action !== 'detect_conflicts' &&
+        (!campaign || typeof campaign !== 'object' || Array.isArray(campaign))) {
+      return NextResponse.json({ error: 'Invalid campaign' }, { status: 400 });
+    }
+    if (!canUsePaidAI(request)) return NextResponse.json(demoResponse(action, campaign));
 
     if (action === 'analyze_risks') {
       const prompt = `Ты — маркетинговый аналитик фармацевтической компании.
